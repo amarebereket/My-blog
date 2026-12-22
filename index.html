@@ -202,6 +202,11 @@ body.intro .hero-text>*{animation-play-state:paused}
 #reader article::after{content:"";position:absolute;right:22px;bottom:30px;width:150px;height:14px;transform:rotate(-30deg);background:linear-gradient(90deg,#333 0 5%,#e9c28f 5% 15%,#f4b223 15% 84%,#c9ced3 84% 91%,#e56b6f 91%);clip-path:polygon(0 50%,15% 0,100% 0,100% 100%,15% 100%);pointer-events:none}
 </style>
 <style>.logo b{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden}.logo b img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style>
+<style>
+/* post pictures at a medium size, so they don't take over the page */
+.post img,#rb img,#reader article img{display:block;width:auto!important;max-width:min(100%,380px)!important;height:auto!important;max-height:280px!important;object-fit:contain!important;margin:14px auto!important}
+.post img{width:100%!important;max-width:100%!important;height:180px!important;max-height:180px!important;object-fit:cover!important;margin:0!important}
+</style>
 </head>
 <body>
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
