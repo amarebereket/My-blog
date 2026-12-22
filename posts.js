@@ -1,1 +1,0 @@
-window.POSTS=["post-Welcome.html"];
