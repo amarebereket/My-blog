@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bereket Amare · Medical Student & Developer</title>
+    <link rel="icon" type="image/jpeg" href="bereket-photo.jpg">
+    <link rel="apple-touch-icon" href="bereket-photo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
@@ -182,6 +184,24 @@ body.intro .hero-text>*{animation-play-state:paused}
 #reader:not(:has(#rb img)) article::before{content:"";display:block;height:130px;margin-bottom:28px;border-radius:8px;background:conic-gradient(from 45deg,#ffffff30 25%,#0000 0 50%,#00000018 0 75%,#0000 0) 0 0/64px 64px #4ecdb4}
 @media(prefers-reduced-motion:no-preference){#reader:not(:has(#rb img)) article::before{animation:drift 5s linear infinite}}
 </style>
+<style>
+.li-card{position:relative;max-width:520px;margin:14px auto;background:#fff;color:#1d2125;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left}
+.li-ban{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:150px;padding:12px;color:#fff;background:linear-gradient(125deg,#0a3d91 0 22%,#1565c0 22% 30%,#0b4aa8 30%);font-size:.75rem;text-align:right}
+.li-ban>*{max-width:68%}.li-ban b{font-size:1rem}.li-ban strong{font-size:clamp(.95rem,4.4vw,1.4rem);line-height:1.2}.li-ban div{display:flex;gap:10px;margin:6px 0}.li-ban div i{width:26px;height:26px;display:grid;place-items:center;border:1px solid #fff9;border-radius:50%}.li-ban em{font-style:normal;max-width:100%}
+.li-face{position:absolute;left:14px;top:66px;width:118px;height:118px;border-radius:50%;border:4px solid #fff;overflow:hidden;background:#dbe7f5;display:grid;place-items:center;font-size:2rem;color:#0a3d91}
+.li-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.li-plus{position:absolute;left:100px;top:152px;width:34px;height:34px;display:grid;place-items:center;background:#0a66c2;color:#fff;border:2px solid #fff;border-radius:50%;font-size:1.5rem;line-height:1}
+.li-body{padding:48px 16px 16px}.li-body h3{font-size:1.5rem}.li-body h3 i{color:#0a66c2;font-size:1.2rem;margin-left:6px}
+.li-body p{margin:4px 0;color:#1d2125}.li-body .li-org{color:#5f6b76}
+.li-pill{display:inline-block;margin:6px 0;padding:4px 12px;border-radius:20px;background:#fce8bb;color:#8a5a00;font-weight:500}
+/* opened post: a full-screen clipboard page, no brown side borders */
+#reader{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;background:#fff;color-scheme:light}
+#reader .bar{z-index:3;background:#7a6246;padding:10px 12px 22px;flex-wrap:wrap}
+#reader article{position:relative;max-width:none;margin:0;padding:64px max(18px,calc((100% - 660px)/2)) 80px;background:#fff;box-shadow:none}
+#reader .bar::after{content:"";position:absolute;left:50%;bottom:-20px;width:150px;height:34px;transform:translateX(-50%);border-radius:14px 14px 6px 6px;border:1px solid #8b939c;background:radial-gradient(circle at 50% 35%,#59616b 5px,#0000 6px),linear-gradient(#f4f6f8,#b9c0c8 55%,#e6e9ec);box-shadow:0 3px 5px #0004}
+#reader article::after{content:"";position:absolute;right:22px;bottom:30px;width:150px;height:14px;transform:rotate(-30deg);background:linear-gradient(90deg,#333 0 5%,#e9c28f 5% 15%,#f4b223 15% 84%,#c9ced3 84% 91%,#e56b6f 91%);clip-path:polygon(0 50%,15% 0,100% 0,100% 100%,15% 100%);pointer-events:none}
+</style>
+<style>.logo b{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden}.logo b img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style>
 </head>
 <body>
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
@@ -195,7 +215,7 @@ body.intro .hero-text>*{animation-play-state:paused}
         <!-- ===== NAVBAR ===== -->
         <nav class="navbar" id="navbar">
             <div class="container">
-                <a class="logo" href="#home"><b>BA</b><span>Bereket Amare</span></a>
+                <a class="logo" href="#home"><b>BA<img src="bereket-photo.jpg" alt="" onerror="this.remove()"></b><span>Bereket Amare</span></a>
                 <button type="button" class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
                 <ul class="nav-links" id="navLinks"><li><a href="#start">Start here</a></li><li><a href="#writing">Writing</a></li><li><a href="#now">Now</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li><li><button class="tool" id="theme" aria-label="Switch light or dark mode">◐ Light / dark</button></li></ul>
             </div>
@@ -342,7 +362,7 @@ body.intro .hero-text>*{animation-play-state:paused}
                             Bahir Dar, Amhara, Ethiopia
                         </div>
                         <div class="contact-item">
-    <a href="https://t.me/hott_trade"  style="color: inherit; text-decoration: none;">
+    <a href="https://t.me/hott_trader"  style="color: inherit; text-decoration: none;">
         <i class="fab fa-telegram-plane"></i>
         TELEGRAM
     </a>
@@ -354,7 +374,18 @@ body.intro .hero-text>*{animation-play-state:paused}
                             </a>
                         </div>
                     </div>
-<div class="social-links">
+<div class="li-card">
+<div class="li-ban"><b>Future</b><strong>NEUROLOGIST &amp; DEVELOPER</strong><span>Bridging healthcare and technology</span><div><i class="fas fa-brain"></i><i class="fas fa-code"></i><i class="fas fa-chart-line"></i></div><em>bereket1212@gmail.com</em></div>
+<div class="li-face">BA<img src="bereket-photo.jpg" alt="Bereket Amare" onerror="this.remove()"></div>
+<a class="li-plus" href="https://www.linkedin.com/in/bereketamare/" target="_blank" rel="noopener" aria-label="Open my LinkedIn profile">+</a>
+<div class="li-body">
+<h3>Bereket Amare <i class="fas fa-shield-alt" aria-hidden="true"></i></h3>
+<p>Medical Student | Web &amp; App Developer | Digital Strategist</p>
+<span class="li-pill"><i class="far fa-lightbulb"></i> Focused on neurology</span>
+<p class="li-org">Independent Publisher • Bahir Dar University</p>
+</div>
+</div>
+                    <div class="social-links">
                         <a href="https://www.linkedin.com/in/bereketamare/" target="_blank" aria-label="LinkedIn">
                             <i class="fab fa-linkedin-in"></i>
                         </a>
