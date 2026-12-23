@@ -226,6 +226,18 @@ body.intro .hero-text>*{animation-play-state:paused}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Bereket Amare", "url": "https://bereketamare.netlify.app/"}, {"@type": "Person", "name": "Bereket Amare", "additionalName": "Nigussie", "url": "https://bereketamare.netlify.app/", "image": "https://bereketamare.netlify.app/bereket-photo.jpg", "sameAs": ["https://www.linkedin.com/in/bereketamare/"]}]}</script>
 <meta property="og:site_name" content="Bereket Amare">
+<style>
+/* locked posts: faded card, title only, red padlock on top */
+.post.locked{position:relative;min-height:200px}
+.post.locked::before{opacity:.3;filter:grayscale(1)}
+.post.locked h4{opacity:.55;margin-bottom:14px!important}
+.post.locked svg{position:absolute;top:33px;left:50%;width:64px;height:64px;margin:0!important;transform:translateX(-50%);filter:drop-shadow(0 2px 4px #0005)}
+</style>
+<style>
+#contact .contact-item a.social-ig{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);color:#fff!important}
+#contact .contact-item a.social-wa{background:#128c4a;color:#fff!important}
+#contact .contact-item a[class^="social-"] i{font-size:1.4rem;color:#fff}
+</style>
 </head>
 <body>
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
@@ -381,6 +393,8 @@ body.intro .hero-text>*{animation-play-state:paused}
                     <h2>Let's <span>Connect</span></h2>
                     <p>Have a project, collaboration idea, or just want to chat about the intersection of medicine and tech?</p>
                     <div class="contact-info">
+<div class="contact-item"><a class="social-ig" href="https://www.instagram.com/bekatmd/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> @bekatmd</a></div>
+<div class="contact-item"><a class="social-wa" href="https://wa.me/bereketamarenigussie" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a></div>
                         <div class="contact-item">
                             <i class="fas fa-map-marker-alt"></i>
                             Bahir Dar, Amhara, Ethiopia
@@ -468,21 +482,31 @@ async function load(){
   const off=!online||!navigator.onLine;$('pick').hidden=!off;if(!saved.length)problems.push('The post list could not be loaded. '+(off?'Choose your post files.':'Please refresh the page.'));show(saved)}}
 $('files').onchange=async e=>{problems=[];const all=(await Promise.all([...e.target.files].map(async f=>run(await f.text(),f.name)))).flat();
  try{localStorage.myPosts=JSON.stringify(all)}catch(x){}show(all)};
-const card=p=>`<button class="post" data-id="${p.id}">${p.image?`<img src="${p.image}" alt="" loading="lazy">`:''}<h4>${p.title}</h4><p>${nice(p.date)}, ${p.tag}</p><p>${p.summary}</p></button>`;
+const card=p=>p.lock?`<button class="post locked" data-id="${p.id}" aria-label="Locked post: ${p.title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d11a2a" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><h4>${p.title}</h4></button>`:`<button class="post" data-id="${p.id}">${p.image?`<img src="${p.image}" alt="" loading="lazy">`:''}<h4>${p.title}</h4><p>${nice(p.date)}, ${p.tag}</p><p>${p.summary}</p></button>`;
 function draw(){const q=$('q').value.toLowerCase();
- const hit=posts.filter(p=>(tag==='All'||p.tag===tag)&&(p.title+p.summary+p.body).toLowerCase().includes(q));
+ const hit=posts.filter(p=>!p.hidden&&(tag==='All'||p.tag===tag)&&(p.title+p.summary+p.body).toLowerCase().includes(q));
  $('list').innerHTML=hit.map(card).join('');
  $('msg').textContent=problems.join(' ')||(hit.length?'':'No posts found.');
- $('tags').innerHTML=['All',...new Set(posts.map(p=>p.tag))].map(t=>`<button class="tool" aria-pressed="${t===tag}" data-tag="${t}">${t}</button>`).join('')}
+ $('tags').innerHTML=['All',...new Set(posts.filter(p=>!p.hidden).map(p=>p.tag))].map(t=>`<button class="tool" aria-pressed="${t===tag}" data-tag="${t}">${t}</button>`).join('')}
 function show(list){posts=list.sort((a,b)=>b.date.localeCompare(a.date));tag='All';draw();
  const best=posts.filter(p=>p.best);$('start').hidden=!best.length;$('best').innerHTML=best.map(card).join('');
- $('arch').innerHTML=posts.map(p=>`<button data-id="${p.id}">${nice(p.date)}<br>${p.title}</button>`).join('');
+ $('arch').innerHTML=posts.filter(p=>!p.hidden).map(p=>`<button data-id="${p.id}">${nice(p.date)}<br>${p.title}</button>`).join('');
  open_(decodeURIComponent(location.hash.slice(1)))}
 function open_(id){const p=posts.find(x=>x.id===id);if(!p||$('reader').open)return;
  $('rt').textContent=p.title;$('rd').textContent=nice(p.date);
  $('rb').innerHTML=(p.image?`<img src="${p.image}" alt="">`:'')+p.body;
+ if(p.lock)gate(p);
  $('reply').href='mailto:bereket1212@gmail.com?subject='+encodeURIComponent('Re: '+p.title);
  history.replaceState(null,'','#'+id);$('share').textContent='Share';$('reader').showModal();$('reader').scrollTop=0;$('prog').style.width='0'}
+function gate(p){const box=$('rb');
+ box.innerHTML='<p>🔒 This post is locked. Enter the password to open it.</p><form id="lockf"><input class="tool" id="lockp" type="password" placeholder="Password" aria-label="Password" required><p id="locke" aria-live="polite"></p><button class="btn-primary">Unlock post</button></form>';
+ $('lockf').onsubmit=async e=>{e.preventDefault();
+  try{const b=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),L=p.lock;
+   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('lockp').value),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(L.s),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+   const text=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(L.i)},key,b(L.d)));
+   box.innerHTML=(p.image?`<img src="${p.image}" alt="">`:'')+text}
+  catch(x){$('locke').textContent=window.crypto&&crypto.subtle?'Wrong password. Try again.':'Open this page on your website to unlock it.'}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-tag]');if(!b)return;
  if(b.dataset.id)open_(b.dataset.id);else{tag=b.dataset.tag;draw()}});
 $('q').oninput=draw;
