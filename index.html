@@ -177,7 +177,6 @@ body.intro .hero-text>*{animation-play-state:paused}
 }
 </style>
 <style>#reader .bar .tool{background:linear-gradient(135deg,#0d5a9e 42%,#2f88d6 46%,#a9d4f7 50%,#2f88d6 54%,#0d5a9e 58%) 0% 0%/250% 250%;color:#fff}</style>
-<style>@media(prefers-reduced-motion:no-preference){.lit{animation:sheen .9s linear!important}}</style>
 <style>
 .post img,#rb img{display:block;width:100%;height:auto!important;max-height:none;object-fit:contain;animation:none}
 #reader:not(:has(#rb img)) article::before{content:"";display:block;height:130px;margin-bottom:28px;border-radius:8px;background:conic-gradient(from 45deg,#ffffff30 25%,#0000 0 50%,#00000018 0 75%,#0000 0) 0 0/64px 64px #4ecdb4}
@@ -274,6 +273,20 @@ body.intro .hero-text>*{animation-play-state:paused}
 #reader article #rb ol li::before{content:none}
 /* card titles in the masthead lettering */
 .post h4{font:400 28px/34px 'UnifrakturMaguntia',serif!important;color:var(--ink)!important}
+</style>
+<style>
+/* an open post fills the screen; the page behind cannot scroll */
+html:has(#reader[open]),html:has(#reader[open]) body{overflow:hidden}
+#reader{height:100dvh;max-height:100dvh;overscroll-behavior:contain}
+/* one smooth shine layer, the same on every button */
+.btn-primary,.btn-secondary,.chips .tool[aria-pressed="true"],#reader .bar .tool,.contact-item a:not([class^="social-"]),.social-links a{background:#0f6cbf!important}
+.btn-primary,.btn-secondary,.chips .tool[aria-pressed="true"],#reader .bar .tool,.contact-item a,.social-links a{position:relative;overflow:hidden}
+.btn-primary::after,.btn-secondary::after,.chips .tool[aria-pressed="true"]::after,#reader .bar .tool::after,.contact-item a::after,.social-links a::after,.li-card::after,.li-plus::after{content:"";position:absolute;inset:0;width:auto;height:auto;border-radius:0;clip-path:none;pointer-events:none;background:linear-gradient(115deg,#0000 30%,#ffffff40 43%,#ffffffb0 50%,#ffffff40 57%,#0000 70%);transform:translateX(-101%);z-index:2}
+@media(prefers-reduced-motion:no-preference){
+@keyframes glide{from{transform:translateX(-101%)}to{transform:translateX(101%)}}
+.btn-primary.lit::after,.btn-secondary.lit::after,.chips .tool[aria-pressed="true"].lit::after,#reader .bar .tool.lit::after,.contact-item a.lit::after,.social-links a.lit::after,.li-card.lit::after,.li-plus.lit::after{animation:glide 2s ease-in-out}
+.btn-primary:active::after,.btn-secondary:active::after,.chips .tool[aria-pressed="true"]:active::after,#reader .bar .tool:active::after,.contact-item a:active::after,.social-links a:active::after,.li-card:active::after,.li-plus:active::after{animation:glide .8s linear}
+}
 </style>
 </head>
 <body>
@@ -599,7 +612,7 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
 <script>
 /* the shine passes from one visible button to the next, then starts again */
 (()=>{let last=null;
- const sel='.btn-primary,.btn-secondary,.chips .tool[aria-pressed="true"],.bar .tool,.contact-item a,.social-links a';
+ const sel='.btn-primary,.btn-secondary,.chips .tool[aria-pressed="true"],.bar .tool,.contact-item a,.social-links a,.li-card,.li-plus';
  const seen=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.top<innerHeight&&r.bottom>60};
  (function step(){
   const scope=document.querySelector('#reader[open]')||document;
@@ -607,8 +620,29 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
   if(last)last.classList.remove('lit');
   const next=shown.find(el=>!last||!last.isConnected||last.compareDocumentPosition(el)&4)||shown[0];
   if(next){void next.offsetWidth;next.classList.add('lit')}
-  last=next||null;setTimeout(step,950)})();
+  last=next||null;setTimeout(step,2100)})();
 })();
+</script>
+<script>
+/* confetti when a time-flow ring finishes filling */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const colors=['#f43f5e','#fbbf24','#34d399','#60a5fa','#a78bfa','#fb923c'];
+ const burst=el=>{const r=el.getBoundingClientRect(),x=r.left+19,y=r.top+19;
+  if(y<0||y>innerHeight||document.querySelector('#reader[open]'))return;
+  for(let i=0;i<36;i++){const c=document.createElement('i'),a=Math.random()*6.283,d=40+Math.random()*80,dx=Math.cos(a)*d,dy=Math.sin(a)*d;
+   c.className='confetti';c.setAttribute('aria-hidden','true');
+   c.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${i%3?7:8}px;height:${i%3?11:8}px;border-radius:${i%3?'1px':'50%'};background:${colors[i%6]};pointer-events:none;z-index:1002`;
+   document.body.appendChild(c);
+   const end=innerHeight-y+30,sway=Math.random()*60-30;
+   c.animate([{transform:'translate(0,0) rotate(0deg)',easing:'cubic-bezier(.2,.7,.4,1)'},
+    {transform:`translate(${dx}px,${dy-40}px) rotate(${360*Math.random()}deg)`,offset:.18,easing:'cubic-bezier(.45,0,.9,.7)'},
+    {transform:`translate(${dx+sway}px,${end}px) rotate(${900+720*Math.random()}deg)`}],
+    {duration:2600+Math.random()*1400,fill:'forwards'}).onfinish=()=>c.remove()}};
+ const timers=new Map();
+ document.querySelectorAll('.timeline-item,dl.now dt').forEach(el=>{let was=el.classList.contains('wait');
+  new MutationObserver(()=>{const now=el.classList.contains('wait');if(now===was)return;was=now;clearTimeout(timers.get(el));
+   if(!now)timers.set(el,setTimeout(()=>burst(el),1500))}).observe(el,{attributes:true,attributeFilter:['class']})});
+}
 </script>
 </body>
 </html>
