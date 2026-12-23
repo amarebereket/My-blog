@@ -115,7 +115,6 @@ footer a{color:#e9ecef;text-decoration:underline}
 .post:not(:has(img))::before{animation:drift 5s linear infinite}
 .post{transition:transform .2s,box-shadow .2s}
 .post:hover,.post:active{transform:translateY(-4px);box-shadow:0 10px 24px #0002}
-.nav-links.open{animation:rise .25s both}
 #reader[open] article{animation:rise .5s both}
 }
 </style>
@@ -207,6 +206,26 @@ body.intro .hero-text>*{animation-play-state:paused}
 .post img,#rb img,#reader article img{display:block;width:auto!important;max-width:min(100%,380px)!important;height:auto!important;max-height:280px!important;object-fit:contain!important;margin:14px auto!important}
 .post img{width:100%!important;max-width:100%!important;height:180px!important;max-height:180px!important;object-fit:cover!important;margin:0!important}
 </style>
+<style>
+.hero-text p{font-size:1.1rem!important}
+.hero h1{font-size:clamp(1.9rem,8vw,3rem)!important}
+.tagline{font-size:1rem}
+.about-text p,.muted{font-size:1.08rem}
+</style>
+<style>
+.hamburger{position:relative}
+.bars{position:relative;display:block;width:24px;height:18px}
+.bars i{position:absolute;left:0;width:100%;height:2.5px;border-radius:2px;background:currentColor;transition:top .25s ease,transform .25s ease,opacity .2s}
+.bars i:nth-child(1){top:0}.bars i:nth-child(2){top:8px}.bars i:nth-child(3){top:16px}
+.is-open .bars i:nth-child(1){top:8px;transform:rotate(45deg)}
+.is-open .bars i:nth-child(2){opacity:0}
+.is-open .bars i:nth-child(3){top:8px;transform:rotate(-45deg)}
+.nav-links{display:block;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.nav-links.open{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .2s ease}
+@media(prefers-reduced-motion:reduce){.nav-links,.nav-links.open,.bars i{transition:none}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Bereket Amare", "url": "https://bereketamare.netlify.app/"}, {"@type": "Person", "name": "Bereket Amare", "additionalName": "Nigussie", "url": "https://bereketamare.netlify.app/", "image": "https://bereketamare.netlify.app/bereket-photo.jpg", "sameAs": ["https://www.linkedin.com/in/bereketamare/"]}]}</script>
+<meta property="og:site_name" content="Bereket Amare">
 </head>
 <body>
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
@@ -221,7 +240,7 @@ body.intro .hero-text>*{animation-play-state:paused}
         <nav class="navbar" id="navbar">
             <div class="container">
                 <a class="logo" href="#home"><b>BA<img src="bereket-photo.jpg" alt="" onerror="this.remove()"></b><span>Bereket Amare</span></a>
-                <button type="button" class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+                <button type="button" class="hamburger" id="hamburger" aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
                 <ul class="nav-links" id="navLinks"><li><a href="#start">Start here</a></li><li><a href="#writing">Writing</a></li><li><a href="#now">Now</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li><li><button class="tool" id="theme" aria-label="Switch light or dark mode">◐ Light / dark</button></li></ul>
             </div>
         </nav>
@@ -415,7 +434,13 @@ body.intro .hero-text>*{animation-play-state:paused}
 const $=i=>document.getElementById(i);
 let posts=[],tag='All',problems=[];
 const nav=$('navLinks');
-$('hamburger').onclick=()=>nav.classList.toggle('open');
+(()=>{const btn=$('hamburger'),nav=$('navLinks');
+const setOpen=v=>{nav.classList.toggle('open',v);btn.classList.toggle('is-open',v);btn.setAttribute('aria-expanded',v)};
+btn.onclick=e=>{e.stopPropagation();setOpen(!nav.classList.contains('open'))};
+document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target))setOpen(false)});
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+})();
 nav.onclick=()=>nav.classList.remove('open');
 const nice=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
 function fix(p,file,i){const body=p.body||'';return{...p,body,
