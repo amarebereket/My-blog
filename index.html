@@ -299,7 +299,7 @@ html:has(#reader[open]),html:has(#reader[open]) body{overflow:hidden}
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
     <div id="fire" aria-hidden="true">
 <div class="back">BEREKET</div>
-<video src="fire.mp4" autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+<video autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
 <div class="name"><span>B</span><span>E</span><span>R</span><span>E</span><span>K</span><span>E</span><span>T</span></div>
 <p>Medical Student · Developer</p>
 </div>
@@ -603,8 +603,13 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
  let dropped=false;
  const noVideo=()=>{if(dropped||!f.isConnected)return;dropped=true;const im=new Image();im.className='flame';im.alt='';im.onerror=()=>im.remove();im.src='fire.webp';v.replaceWith(im)};
  v.muted=true;v.addEventListener('playing',()=>v.classList.add('on'));
- v.error?noVideo():v.addEventListener('error',noVideo);
- const p=!dropped&&v.play();if(p)p.catch(noVideo);
+ v.addEventListener('error',noVideo);
+ const load=u=>{if(!f.isConnected)return;v.src=u;const p=v.play();if(p)p.catch(noVideo)};
+ /* keep a copy of the video on the device, so later launches don't wait for the network */
+ (async()=>{try{const c=await caches.open('intro-v1'),saved=await c.match('fire.mp4');
+   if(saved){load(URL.createObjectURL(await saved.blob()));return}
+   load('fire.mp4');const r=await fetch('fire.mp4');if(r.status===200)await c.put('fire.mp4',r)}
+  catch(e){if(!v.src)load('fire.mp4')}})();
  const next=()=>{if(n<letters.length){letters[n++].classList.add('revealed');setTimeout(next,600)}else setTimeout(done,800)};
  const start=()=>{if(!started){started=true;next()}};
  v.addEventListener('loadeddata',()=>setTimeout(start,300));setTimeout(start,2000)})();
