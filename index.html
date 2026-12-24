@@ -605,7 +605,6 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
  v.muted=true;v.addEventListener('playing',()=>v.classList.add('on'));
  v.error?noVideo():v.addEventListener('error',noVideo);
  const p=!dropped&&v.play();if(p)p.catch(noVideo);
- setTimeout(()=>{if(!v.classList.contains('on'))noVideo()},3000);
  const next=()=>{if(n<letters.length){letters[n++].classList.add('revealed');setTimeout(next,600)}else setTimeout(done,800)};
  const start=()=>{if(!started){started=true;next()}};
  v.addEventListener('loadeddata',()=>setTimeout(start,300));setTimeout(start,2000)})();
