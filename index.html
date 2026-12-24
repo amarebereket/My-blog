@@ -288,12 +288,18 @@ html:has(#reader[open]),html:has(#reader[open]) body{overflow:hidden}
 .btn-primary:active::after,.btn-secondary:active::after,.chips .tool[aria-pressed="true"]:active::after,#reader .bar .tool:active::after,.contact-item a:active::after,.social-links a:active::after,.li-card:active::after,.li-plus:active::after{animation:glide .8s linear}
 }
 </style>
+<style>
+#fire video{opacity:0;transition:opacity .4s;pointer-events:none}
+#fire video.on{opacity:.85}
+#fire video::-webkit-media-controls,#fire video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+#fire .flame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:.85}
+</style>
 </head>
 <body>
     <!-- ===== MAIN CONTENT (hidden until intro completes) ===== -->
     <div id="fire" aria-hidden="true">
 <div class="back">BEREKET</div>
-<video src="fire.mp4" autoplay muted playsinline></video>
+<video src="fire.mp4" autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
 <div class="name"><span>B</span><span>E</span><span>R</span><span>E</span><span>K</span><span>E</span><span>T</span></div>
 <p>Medical Student · Developer</p>
 </div>
@@ -593,8 +599,13 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
  const done=()=>{f.classList.add('hidden');document.body.classList.remove('intro');setTimeout(()=>f.remove(),900)};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
  document.body.classList.add('intro');f.onclick=done;
- const noVideo=()=>{v.remove()};
+ /* phone apps may block video autoplay: keep it invisible until it really plays, else use an animated fire.webp */
+ let dropped=false;
+ const noVideo=()=>{if(dropped||!f.isConnected)return;dropped=true;const im=new Image();im.className='flame';im.alt='';im.onerror=()=>im.remove();im.src='fire.webp';v.replaceWith(im)};
+ v.muted=true;v.addEventListener('playing',()=>v.classList.add('on'));
  v.error?noVideo():v.addEventListener('error',noVideo);
+ const p=!dropped&&v.play();if(p)p.catch(noVideo);
+ setTimeout(()=>{if(!v.classList.contains('on'))noVideo()},3000);
  const next=()=>{if(n<letters.length){letters[n++].classList.add('revealed');setTimeout(next,600)}else setTimeout(done,800)};
  const start=()=>{if(!started){started=true;next()}};
  v.addEventListener('loadeddata',()=>setTimeout(start,300));setTimeout(start,2000)})();
@@ -626,18 +637,23 @@ if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)
 <script>
 /* confetti when a time-flow ring finishes filling */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const colors=['#f43f5e','#fbbf24','#34d399','#60a5fa','#a78bfa','#fb923c'];
+ const colors=[['#8a5a00','#ffd54a'],['#6b7280','#e5e7eb'],['#9d174d','#ff5c9a'],['#065f46','#34f5b0'],['#1e3a8a','#5ab0ff'],['#5b21b6','#c49bff']];
+ const star='polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 98%,50% 76%,20% 98%,30% 60%,0 38%,38% 36%)';
  const burst=el=>{const r=el.getBoundingClientRect(),x=r.left+19,y=r.top+19;
   if(y<0||y>innerHeight||document.querySelector('#reader[open]'))return;
   for(let i=0;i<36;i++){const c=document.createElement('i'),a=Math.random()*6.283,d=40+Math.random()*80,dx=Math.cos(a)*d,dy=Math.sin(a)*d;
    c.className='confetti';c.setAttribute('aria-hidden','true');
-   c.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${i%3?7:8}px;height:${i%3?11:8}px;border-radius:${i%3?'1px':'50%'};background:${colors[i%6]};pointer-events:none;z-index:1002`;
+   const [dark,light]=colors[i%6],kind=i%4;
+   c.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${[8,10,12,5][kind]}px;height:${[13,10,12,20][kind]}px;border-radius:${kind===1?'50%':'2px'};${kind===2?'clip-path:'+star+';':''}background:linear-gradient(135deg,${dark} 0%,${light} 30%,#fff 48%,${light} 62%,${dark} 100%) 0 0/250% 250%;box-shadow:0 0 4px ${light};pointer-events:none;z-index:1002`;
    document.body.appendChild(c);
-   const end=innerHeight-y+30,sway=Math.random()*60-30;
-   c.animate([{transform:'translate(0,0) rotate(0deg)',easing:'cubic-bezier(.2,.7,.4,1)'},
-    {transform:`translate(${dx}px,${dy-40}px) rotate(${360*Math.random()}deg)`,offset:.18,easing:'cubic-bezier(.45,0,.9,.7)'},
-    {transform:`translate(${dx+sway}px,${end}px) rotate(${900+720*Math.random()}deg)`}],
-    {duration:2600+Math.random()*1400,fill:'forwards'}).onfinish=()=>c.remove()}};
+   /* foil glint: each piece flips and catches the light as it falls */
+   c.animate([{scale:'1 1'},{scale:'.2 1'}],{duration:220+Math.random()*300,iterations:Infinity,direction:'alternate',delay:-Math.random()*500});
+   const end=innerHeight-y+30,k=3,vx=dx*3,vy=dy*3-160,vt=240+Math.random()*180,spin=(Math.random()<.5?-1:1)*(180+Math.random()*360),phase=Math.random()*6.283;
+   const at=t=>{const e=1-Math.exp(-k*t);return[vx/k*e+Math.sin(t*4+phase)*12*e,vt*t+(vy-vt)/k*e]};
+   let T=.5;while(at(T)[1]<end&&T<12)T+=.05;
+   const frames=[];for(let n=0;n<=40;n++){const t=T*n/40,[px,py]=at(t);frames.push({transform:`translate3d(${px}px,${py}px,0) rotate(${spin*t}deg)`})}
+   c.style.willChange='transform';
+   c.animate(frames,{duration:T*1000,easing:'linear',fill:'forwards'}).onfinish=()=>c.remove()}};
  const timers=new Map();
  document.querySelectorAll('.timeline-item,dl.now dt').forEach(el=>{let was=el.classList.contains('wait');
   new MutationObserver(()=>{const now=el.classList.contains('wait');if(now===was)return;was=now;clearTimeout(timers.get(el));
