@@ -366,7 +366,6 @@ html:has(#reader[open]),html:has(#reader[open]) body{overflow:hidden}
 <section class="blk" id="writing"><div class="container"><h2>Writing</h2>
 <input class="tool" id="q" type="search" placeholder="Search posts" aria-label="Search posts">
 <div class="chips" id="tags"></div><p class="muted" id="msg" aria-live="polite">Loading posts…</p>
-<label class="tool" id="pick" hidden>Choose post files <input type="file" id="files" accept=".html" multiple></label>
 <div class="cols"><div id="list"></div><aside><h3>Archive</h3><div id="arch"></div></aside></div></div></section>
 <section class="blk" id="now"><div class="container"><h2>Now</h2>
 <p class="muted">Updated December 2026</p>
@@ -566,9 +565,7 @@ async function load(){
    catch(e){problems.push(f+' could not be loaded.');return[]}}));
   show(all.flat());
  }catch(e){let saved=[];try{saved=JSON.parse(localStorage.myPosts||'[]')}catch(x){}
-  const off=!online||!navigator.onLine;$('pick').hidden=!off;if(!saved.length)problems.push('The post list could not be loaded. '+(off?'Choose your post files.':'Please refresh the page.'));show(saved)}}
-$('files').onchange=async e=>{problems=[];const all=(await Promise.all([...e.target.files].map(async f=>run(await f.text(),f.name)))).flat();
- try{localStorage.myPosts=JSON.stringify(all)}catch(x){}show(all)};
+  if(!saved.length)problems.push('The post list could not be loaded. '+'Please check your connection and refresh.');show(saved)}}
 const card=p=>p.lock&&!p.unlocked?`<button class="post locked" data-id="${p.id}" aria-label="Locked post: ${p.title}">${p.image?`<img src="${p.image}" alt="" loading="lazy">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d11a2a" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><h4>${p.title}</h4><p>${nice(p.date)}, ${p.tag}</p><p>${p.summary}</p></button>`:`<button class="post" data-id="${p.id}">${p.image?`<img src="${p.image}" alt="" loading="lazy">`:''}<h4>${p.title}</h4><p>${nice(p.date)}, ${p.tag}</p><p>${p.summary}</p></button>`;
 function draw(){const q=$('q').value.toLowerCase();
  const hit=posts.filter(p=>!p.hidden&&(tag==='All'||p.tag===tag)&&(p.title+p.summary+p.body).toLowerCase().includes(q));
