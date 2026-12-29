@@ -751,7 +751,10 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 #sw button{width:42px;height:42px;padding:0;border-radius:50%}
 #sw button[aria-pressed="true"]{outline:4px solid #6bb2f2}
 #reader.th,#reader.th article{background:var(--rbg)!important}
-#reader.th article :is(#mast,#mast *,#rt,#rd,#rb,#rb *:not(a,mark)){color:var(--rfg)!important;border-color:var(--rfg)}
+/* backgrounds keep the post's own colors; only Black lightens the plain text */
+#reader.th article :is(#mast,#rt,#rd){color:var(--rfg)!important;border-color:var(--rfg)}
+#reader.th article #rb{color:var(--rfg)}
+#reader.th[style*="--rfg: #ddd"] article #rb :is(p,li,h2,h3,h4,td,th,strong,b,em,i,u,blockquote):not([class]):not([style]){color:var(--rfg)!important}
 #reader.lined article{background:linear-gradient(90deg,#0000 30px,#b5655a 30px 32px,#0000 32px),repeating-linear-gradient(#0000 0 31px,#0003 31px 32px),var(--rbg)!important;padding-left:44px!important}
 #reader.lined article #rb{line-height:32px}
 #reader.cf article :is(#rt,#rd,#rb,#rb *){font-family:var(--rf),'Noto Sans Ethiopic',sans-serif!important}
