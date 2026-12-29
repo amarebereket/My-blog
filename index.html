@@ -850,12 +850,12 @@ windowed(sheet,'View settings');sheet.querySelector(':scope>b').remove();q('done
 
 /* brightness */
 const extra=document.createElement('div');
-extra.innerHTML='<label for="bright">Brightness</label><input id="bright" type="range" min="0.3" max="1" step="0.05" value="1"><p><button type="button" data-all="sum">Summarize post</button> <button type="button" data-all="quiz">Quiz me on post</button></p><p><label><input type="checkbox" id="holdon" style="width:auto;min-height:0"> Hold a word 3 seconds to explain it</label></p><p>Bookmarks 🔖</p><div id="marks"></div>';
+extra.innerHTML='<label for="bright">Brightness</label><input id="bright" type="range" min="0.3" max="1" step="0.05" value="1"><p><button type="button" data-all="sum">Summarize post</button> <button type="button" data-all="quiz">Quiz me on post</button></p><p><label><input type="checkbox" id="holdon" checked style="width:auto;min-height:0"> Hold a word 4 seconds to explain it</label></p><p>Bookmarks 🔖</p><div id="marks"></div>';
 sheet.appendChild(extra);
 const setB=v=>{dim.style.opacity=1-v;q('bright').value=v};
 try{setB(localStorage.rBright||1)}catch(e){}
-try{q('holdon').checked=localStorage.holdon==='1'}catch(e){}
-q('holdon').onchange=e=>{try{localStorage.holdon=e.target.checked?'1':''}catch(x){}};
+try{q('holdon').checked=localStorage.holdon!=='0'}catch(e){}
+q('holdon').onchange=e=>{try{localStorage.holdon=e.target.checked?'1':'0'}catch(x){}};
 q('bright').oninput=e=>{setB(e.target.value);try{localStorage.rBright=e.target.value}catch(x){}};
 
 /* Google search and AI Mode */
@@ -926,7 +926,7 @@ rb.addEventListener('touchstart',e=>{stop();if(e.touches.length>1||e.target.clos
  holding=true;at=[e.touches[0].clientX,e.touches[0].clientY];const top=r.scrollTop;
  hold=setTimeout(()=>{holding=false;const t=text();
   if(!r.open||!t||t.split(' ').length>6||Math.abs(r.scrollTop-top)>5)return;
-  if(navigator.vibrate)navigator.vibrate(40);clearTimeout(timer);go('explain',t)},3000)},{passive:true});
+  if(navigator.vibrate)navigator.vibrate(40);clearTimeout(timer);go('explain',t)},4000)},{passive:true});
 rb.addEventListener('touchmove',e=>{if(holding&&(e.touches.length>1||Math.hypot(e.touches[0].clientX-at[0],e.touches[0].clientY-at[1])>12))stop()},{passive:true});
 rb.addEventListener('touchend',stop);
 rb.addEventListener('touchcancel',()=>{holding=false});
@@ -939,5 +939,22 @@ r.addEventListener('close',()=>{stop();ask.hidden=selbar.hidden=true;frame.src='
 #reader:has(#ask:not([hidden]):not(.mini)),#reader:has(#sheet:not([hidden]):not(.mini)){overflow:hidden!important}
 #ask,#sheet{overscroll-behavior:contain}
 </style>
+<style>
+/* compact block of buttons in the corner, 8px apart */
+#fab .act.back{--x:-62px;--y:0px}
+#fab .act.share{--x:-124px;--y:0px}
+#fab .act.view{--x:0px;--y:-62px}
+#fab .act.set{--x:-62px;--y:-62px}
+#fab .act.mail{--x:0px;--y:-124px}
+</style>
+<script>
+/* dragging a selection into the lower part of the screen scrolls the post down */
+(()=>{const r=document.getElementById('reader'),rb=document.getElementById('rb');let last=0,size=0;
+document.addEventListener('selectionchange',()=>{const s=getSelection(),n=String(s).length,grew=n>size&&size>0;size=n;
+ if(!r.open||!grew||Date.now()-last<400||!rb.contains(s.focusNode))return;
+ const c=document.createRange();c.setStart(s.focusNode,s.focusOffset);
+ const box=c.getClientRects()[0];if(!box||box.bottom<innerHeight*.78)return;
+ last=Date.now();r.scrollBy({top:box.bottom-innerHeight*.55,behavior:'smooth'})})})();
+</script>
 </body>
 </html>
