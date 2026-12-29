@@ -861,12 +861,12 @@ q('bright').oninput=e=>{setB(e.target.value);try{localStorage.rBright=e.target.v
 /* Google search and AI Mode */
 const prompts={explain:'Explain this in detail for a medical student: give a definition, how it works, clinical relevance, an example and a memory aid.',
  sum:'Summarize this for exam revision in short points, keeping every key term, number and exception.',
- quiz:'Quiz me on this. Ask one question at a time, wait for my answer, then correct it and explain. Start with easy ones.'};
+ quiz:'Ask me questions on this as interactive exam cards: one card per question with tappable A to D options, then show if I am right, explain why, and give my score at the end. Topic:'};
 function go(kind,text){
  const short=text.split(/\s+/).length<=6,topic=' Topic: '+q('rt').textContent.split(/\s+/).slice(0,8).join(' ');
  let query=kind==='search'?text:kind==='explain'&&short?`Explain "${text}" in detail for a medical student: definition, how it works, clinical relevance, example, memory aid.${topic}`:prompts[kind]+' '+text;
  /* short questions stay a normal search, which loads inside the pop-up; long ones go to AI Mode */
- const ai=query.split(/\s+/).length>32?'udm=50&':'';
+ const ai=kind==='quiz'||query.split(/\s+/).length>32?'udm=50&':'';
  note.textContent='Blank or blocked? Tap ↗ to open in your browser.';
  if(encodeURIComponent(query).length>6000){note.textContent='Too long for a link. The full text is being copied: tap ↗, then paste it into Google.';
   navigator.clipboard.writeText(query).catch(()=>note.textContent='Copying failed. Select a shorter part.');query=''}
@@ -934,5 +934,10 @@ rb.addEventListener('touchcancel',()=>{holding=false});
 r.addEventListener('close',()=>{stop();ask.hidden=selbar.hidden=true;frame.src='about:blank'});
 })();
 </script>
+<style>
+/* the post stays still while the search or settings pop-up is open */
+#reader:has(#ask:not([hidden]):not(.mini)),#reader:has(#sheet:not([hidden]):not(.mini)){overflow:hidden!important}
+#ask,#sheet{overscroll-behavior:contain}
+</style>
 </body>
 </html>
