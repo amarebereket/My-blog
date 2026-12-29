@@ -812,5 +812,98 @@ addEventListener('touchend',e=>{if(!s)return;const dx=e.changedTouches[0].client
  if(r.open)r.close();else if(q('navLinks').classList.contains('open'))q('hamburger').click();else scrollTo({top:0,behavior:'smooth'})},{passive:true});
 })();
 </script>
+<style>
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:25}
+#selbar{position:fixed;left:8px;right:8px;bottom:90px;z-index:28;display:flex;gap:6px;overflow-x:auto;justify-content:safe center}
+#selbar button{flex:none;min-height:44px;padding:8px 14px;border:0;border-radius:24px;background:#0f6cbf;color:#fff;font:15px Roboto,sans-serif;box-shadow:0 4px 12px #0006}
+#ask{position:fixed;left:6px;right:6px;bottom:6px;height:60dvh;max-width:640px;margin:auto;z-index:31;display:flex;flex-direction:column;background:#1b1f23;color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #0008}
+#ask iframe{flex:1;border:0;background:#fff}
+#ask p{padding:4px 12px;font:13px Roboto,sans-serif}
+.winbar{flex:none;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px 10px;touch-action:none;cursor:ns-resize;background:#2b3137;color:#fff;font:15px Roboto,sans-serif}
+.winbar span{margin-right:auto}
+.winbar button,.winbar a{width:40px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:#444c55;color:#fff!important;font-size:18px}
+#sheet{padding-top:0}
+#sheet>.winbar{position:sticky;top:0;margin:0 -18px}
+.mini{height:auto!important}
+.mini>:not(.winbar){display:none!important}
+.bm{display:flex;gap:8px;margin:6px 0}
+.bm button:first-child{flex:1;text-align:left}
+#reader .found{outline:3px solid #f4b223}
+</style>
+<script>
+(()=>{const q=i=>document.getElementById(i),r=q('reader'),rb=q('rb'),sheet=q('sheet');
+const el=(tag,id,html='')=>{const e=document.createElement(tag);if(id)e.id=id;e.innerHTML=html;r.appendChild(e);return e};
+const dim=el('div','dim'),selbar=el('div','selbar'),ask=el('div','ask','<p></p><iframe title="Search results"></iframe>');
+selbar.hidden=ask.hidden=true;
+const note=ask.querySelector('p'),frame=ask.querySelector('iframe');
+
+/* drag the title bar to resize, plus minimize and close */
+function windowed(box,title,extra){const bar=document.createElement('div');bar.className='winbar';
+ bar.innerHTML=`<span>${title}</span>${extra||''}<button type="button" aria-label="Minimize or restore">–</button><button type="button" aria-label="Close">✕</button>`;
+ box.prepend(bar);const [min,x]=bar.querySelectorAll('button');
+ min.onclick=()=>box.classList.toggle('mini');x.onclick=()=>{box.hidden=true};
+ let s=null;bar.onpointerdown=e=>{if(e.target.closest('button,a'))return;s=[e.clientY,box.offsetHeight];bar.setPointerCapture(e.pointerId)};
+ bar.onpointermove=e=>{if(!s)return;box.classList.remove('mini');const h=Math.max(150,Math.min(innerHeight-20,s[1]+s[0]-e.clientY))+'px';box.style.height=h;box.style.maxHeight=h};
+ bar.onpointerup=bar.onpointercancel=()=>s=null}
+windowed(ask,'Search','<a id="ext" target="_blank" rel="noopener" aria-label="Open in browser">↗</a>');
+windowed(sheet,'View settings');sheet.querySelector(':scope>b').remove();q('done').parentElement.remove();
+
+/* brightness */
+const extra=document.createElement('div');
+extra.innerHTML='<label for="bright">Brightness</label><input id="bright" type="range" min="0.3" max="1" step="0.05" value="1"><p><button type="button" data-all="sum">Summarize post</button> <button type="button" data-all="quiz">Quiz me on post</button></p><p>Bookmarks 🔖</p><div id="marks"></div>';
+sheet.appendChild(extra);
+const setB=v=>{dim.style.opacity=1-v;q('bright').value=v};
+try{setB(localStorage.rBright||1)}catch(e){}
+q('bright').oninput=e=>{setB(e.target.value);try{localStorage.rBright=e.target.value}catch(x){}};
+
+/* Google search and AI Mode */
+const prompts={explain:'Explain this in detail for a medical student: give a definition, how it works, clinical relevance, an example and a memory aid.',
+ sum:'Summarize this for exam revision in short points, keeping every key term, number and exception.',
+ quiz:'Quiz me on this. Ask one question at a time, wait for my answer, then correct it and explain. Start with easy ones.'};
+function go(kind,text,context){
+ let query=kind==='search'?text:prompts[kind]+'\n\n'+text+(context&&context!==text?'\n\nContext: '+context:'');
+ const long=encodeURIComponent(query).length>6000,ai=kind==='search'?'':'udm=50&';
+ note.textContent='Blank or blocked? Tap ↗ to open in your browser.';
+ if(long){note.textContent='Too long for a link. The full text is being copied: tap ↗, then paste it into Google.';
+  navigator.clipboard.writeText(query).catch(()=>note.textContent='Too long to send, and copying failed. Select a shorter part.');query=''}
+ const url='https://www.google.com/search?'+ai+'q='+encodeURIComponent(query);
+ q('ext').href=url;frame.src=url+'&igu=1';ask.hidden=false;ask.classList.remove('mini');selbar.hidden=true}
+
+/* bookmarks */
+const all=()=>[...rb.querySelectorAll('*')],here=()=>decodeURIComponent(location.hash.slice(1));
+const load=()=>{try{return JSON.parse(localStorage.marks||'[]')}catch(e){return[]}};
+const save=m=>{try{localStorage.marks=JSON.stringify(m)}catch(e){}list()};
+function list(){const box=q('marks');box.textContent='';
+ load().forEach((m,i)=>{if(m.post!==here())return;const row=document.createElement('div');row.className='bm';
+  const a=document.createElement('button'),d=document.createElement('button');a.type=d.type='button';a.textContent=m.text;d.textContent='✕';d.setAttribute('aria-label','Delete bookmark');
+  a.onclick=()=>{const t=all()[m.i];if(!t)return;sheet.hidden=true;t.scrollIntoView({block:'center'});t.classList.add('found');setTimeout(()=>t.classList.remove('found'),2000)};
+  d.onclick=e=>{e.stopPropagation();const x=load();x.splice(i,1);save(x)};row.append(a,d);box.appendChild(row)});
+ if(!box.children.length)box.textContent='Select text, then tap 🔖 to save that spot.'}
+new MutationObserver(()=>{if(!sheet.hidden)list()}).observe(sheet,{attributes:true,attributeFilter:['hidden']});
+extra.addEventListener('click',e=>{const k=e.target.dataset.all;if(k){e.stopPropagation();sheet.hidden=true;go(k,q('rt').textContent+'\n'+rb.innerText)}});
+
+/* buttons for selected text */
+let picked='',node=null,timer;
+const block=n=>(n.nodeType===3?n.parentElement:n).closest('p,li,h3,h4,blockquote,td,div');
+[['search','🔍 Search'],['explain','Explain'],['sum','Summarize'],['quiz','Quiz me'],['mark','🔖']].forEach(([k,label])=>{
+ const b=document.createElement('button');b.type='button';b.textContent=label;if(k==='mark')b.setAttribute('aria-label','Bookmark this spot');
+ b.onpointerdown=e=>e.preventDefault();
+ b.onclick=()=>{if(k!=='mark')return go(k,picked,node&&node.textContent);
+  const i=all().indexOf(node);if(i<0)return;save([...load(),{post:here(),i,text:picked.slice(0,80)}]);b.textContent='Saved';setTimeout(()=>b.textContent=label,1200)};
+ selbar.appendChild(b)});
+document.addEventListener('selectionchange',()=>{const s=getSelection(),t=String(s).trim();
+ if(r.open&&t&&rb.contains(s.anchorNode)){picked=t;node=block(s.anchorNode);selbar.hidden=false}else selbar.hidden=true});
+
+/* hold for 1.5 seconds: detailed explanation */
+let at;const stop=()=>clearTimeout(timer);
+rb.addEventListener('touchstart',e=>{stop();if(e.touches.length>1||e.target.closest('a,input,button,form'))return;
+ const t=e.touches[0],top=r.scrollTop,target=e.target;at=[t.clientX,t.clientY];
+ timer=setTimeout(()=>{if(!r.open||Math.abs(r.scrollTop-top)>5)return;const b=block(target),text=String(getSelection()).trim()||b.textContent.trim();if(text)go('explain',text,b.textContent)},1500)},{passive:true});
+rb.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.hypot(t.clientX-at[0],t.clientY-at[1])>10)stop()},{passive:true});
+rb.addEventListener('touchend',stop);
+['touchstart','touchend'].forEach(n=>[ask,selbar].forEach(b=>b.addEventListener(n,e=>e.stopPropagation(),{passive:true})));
+r.addEventListener('close',()=>{stop();ask.hidden=selbar.hidden=true;frame.src='about:blank'});
+})();
+</script>
 </body>
 </html>
